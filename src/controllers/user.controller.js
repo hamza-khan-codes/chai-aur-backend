@@ -24,19 +24,23 @@ const registerUser = asyncHandler(async (req,res) => {
     ) {
         throw new ApiError(400,"All fields are required")
     }
-    const existedUser = User.findOne({
+    const existedUser = await User.findOne({
         $or:[{username},{email}]
     })
     if (existedUser) {
         throw new ApiError(409,"User with email or username")
     }
-    const avatarLocalPath = res.fields?.avatar[0]?.path
-    const coverImageLocalPath = res.fields?.coverImage[0]?.path
+
+    const avatarLocalPath = req.files?.avatar?.[0]?.path
+    const coverImageLocalPath = req.files?.coverImage?.[0]?.path
+    console.log("Avatar Local Path :", avatarLocalPath)
+
     if (!avatarLocalPath) {
         throw new ApiError(400,"Avatar file is required")
     }
-
+    
     const avatar = await uploadOnCloudinary(avatarLocalPath)
+    console.log("Avatar  :", avatar)
     const coverImage = await uploadOnCloudinary(coverImageLocalPath)
 
     if (!avatar) {
@@ -62,7 +66,9 @@ const registerUser = asyncHandler(async (req,res) => {
 
     console.log("email :",email)
     console.log("password :", password)
-    console.log("email :",email)
+    console.log("email :", email)
+    console.log("Req files :",req.files)
+    console.log("Req body :",req.body)
 
     return res.status(201).json(
         new ApiResponse(200,createdUser,"User registered Successfully.")
