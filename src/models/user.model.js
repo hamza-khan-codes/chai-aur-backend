@@ -25,7 +25,7 @@ const userSchema = new Schema({
     },
     avatar: {
         type: String, // cloudinary url
-        require: true
+        required: true
     },
     coverImage: {
         type: String
@@ -38,7 +38,7 @@ const userSchema = new Schema({
     ],
     password: {
         type: String,
-        require: [true, "Password is required"]
+        required: [true, "Password is required"]
     },
     refreshToken: {
         type: String,
