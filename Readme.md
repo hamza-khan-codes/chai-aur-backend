@@ -670,3 +670,32 @@ Controller decides WHAT happens.
 
 asyncHandler helps handle asynchronous errors.
 
+## Refresh Token and Access Token
+
+### Refresh Token 
+
+A refresh token is a long-lived credential used to obtain a new access token when the current access token expires.
+- Usually expires after 7 days or 30 days.
+- Can be stored in an HttpOnly, Secure cookie.
+- Its hashed value or session record should be stored in the database.
+- Can be revoked when a user logs out.
+
+### Access Token 
+
+An access token is a short-lived credential used to authenticate and authorize requests to protected API endpoints.
+- Usually expires after 5–15 minutes.
+- Commonly stored in frontend memory.
+- Usually does not need to be stored in the database when using stateless JWT authentication.
+- Backend verifies its signature and expiration.
+
+#### Why we make Access and Refresh Token ?
+
+Imagine your marketplace customer logs in.
+1. Customer enters email and password.
+2. Backend verifies credentials.
+3. Backend generates two tokens.
+4. Backend sends the access token and refresh token to the client.
+5. Client uses the access token for protected API requests.
+6. When the access token expires, the client uses the refresh token.
+7. Backend verifies the refresh token and generates a new access token.
+
