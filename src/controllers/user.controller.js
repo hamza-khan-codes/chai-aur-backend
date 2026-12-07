@@ -233,12 +233,17 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
 })
 
 const updateUserAvatar = asyncHandler(async (req, res) => {
+    // task delete old image from cloudinary
     const avatarLocalPath = req.file?.path
+
     if (!avatarLocalPath) throw new ApiError(400, "Avatar file is missing.")
+    
     const avatar = await uploadOnCloudinary(avatarLocalPath)
+
     if (!avatar.url) {
         throw new ApiError(400, "Error while uploading avatar on cloudinary.")
     }
+
     await User.findByIdAndUpdate(
         req.user?._id,
         {
@@ -248,10 +253,12 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
         }, {
         new: true
     }).select("-password")
+
+    return res.status(200).json(new ApiResponse(200, user, "Avatar is updated successfully."))
 })
 
 const updateUserCoverImage = asyncHandler(async (req, res) => {
-
+    // task delete old image from cloudinary
     const coverImageLocalPath = req.file?.path
 
     if (!coverImageLocalPath) throw new ApiError(400, "coverImage file is missing.")
@@ -273,7 +280,7 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
     }
     ).select("-password")
 
-    return res.status(200).json(new ApiResponse((200)))
+    return res.status(200).json(new ApiResponse(200,user,"Cover Image is updated successfully."))
 })
 
 
@@ -286,5 +293,6 @@ export {
     changeCurrentPassword,
     getCurrentUser,
     updateAccountDetails,
-    updateUserCoverImage
+    updateUserCoverImage,
+    updateUserAvatar
 } 
