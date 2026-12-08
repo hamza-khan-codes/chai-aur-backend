@@ -700,7 +700,7 @@ Imagine your marketplace customer logs in.
 7. Backend verifies the refresh token and generates a new access token.
 
 // --------------------------------------------------------
-# MongoDB Aggregation Pipeline — Complete Guide
+# MongoDB Aggregation Pipeline
 
 ## 📚 Table of Contents
 
