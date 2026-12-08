@@ -670,7 +670,7 @@ Controller decides WHAT happens.
 
 asyncHandler helps handle asynchronous errors.
 
-## Refresh Token and Access Token
+# Refresh Token and Access Token
 
 ### Refresh Token 
 
@@ -699,3 +699,661 @@ Imagine your marketplace customer logs in.
 6. When the access token expires, the client uses the refresh token.
 7. Backend verifies the refresh token and generates a new access token.
 
+// --------------------------------------------------------
+# MongoDB Aggregation Pipeline — Complete Guide
+
+## 📚 Table of Contents
+
+1. [What is an Aggregation Pipeline?](#1-what-is-an-aggregation-pipeline)
+2. [Why Do We Use It?](#2-why-do-we-use-it)
+3. [How Does It Work?](#3-how-does-it-work)
+4. [Aggregation Syntax](#4-aggregation-syntax)
+5. [Aggregation vs. find()](#5-aggregation-vs-find)
+6. [Important Aggregation Stages (12+)](#6-important-aggregation-stages-12)
+   - [6.1 `$match`](#61-match)
+   - [6.2 `$lookup`](#62-lookup)
+   - [6.3 `$addFields`](#63-addfields)
+   - [6.4 `$project`](#64-project)
+   - [6.5 `$group`](#65-group)
+   - [6.6 `$sort`](#66-sort)
+   - [6.7 `$limit`](#67-limit)
+   - [6.8 `$skip`](#68-skip)
+   - [6.9 `$unwind`](#69-unwind)
+   - [6.10 `$count`](#610-count)
+   - [6.11 `$set`](#611-set)
+   - [6.12 `$unset`](#612-unset)
+   - [6.13 `$facet`](#613-facet)
+7. [Important Aggregation Expressions](#7-important-aggregation-expressions)
+8. [Practical Examples](#8-practical-examples)
+9. [Detailed Explanation of the YouTube Subscription Pipeline](#9-detailed-explanation-of-the-youtube-subscription-pipeline)
+10. [Common Mistakes and Best Practices](#10-common-mistakes-and-best-practices)
+
+---
+
+## 1. What is an Aggregation Pipeline?
+
+### Definition
+
+MongoDB Aggregation Pipeline is a framework used to filter, transform, calculate, group, and combine documents from collections.
+
+### Simple Example
+
+```js
+const users = await User.aggregate([
+    {
+        $match: {
+            age: { $gte: 18 }
+        }
+    }
+]);
+```
+
+### Explanation
+
+- `$match` filters documents.
+- `$gte` means greater than or equal to.
+- `18` is the comparison value.
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 2. Why Do We Use It?
+
+We use aggregation to solve complex database problems.
+
+### Common problems
+
+- Filtering documents.
+- Joining multiple collections.
+- Calculating totals and averages.
+- Grouping documents.
+- Transforming data.
+- Creating dashboard statistics.
+- Preparing API responses.
+
+### Example
+
+```js
+const result = await Product.aggregate([
+    {
+        $group: {
+            _id: "$category",
+            totalProducts: { $sum: 1 }
+        }
+    }
+]);
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 3. How Does It Work?
+
+An aggregation pipeline processes documents through multiple stages.
+
+```text
+Collection
+    |
+    v
+  $match
+    |
+    v
+  $lookup
+    |
+    v
+ $addFields
+    |
+    v
+ $project
+    |
+    v
+Final Result
+```
+
+Each stage receives the output of the previous stage.
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 4. Aggregation Syntax
+
+```js
+const result = await Model.aggregate([
+    {
+        $match: {
+            // Conditions
+        }
+    },
+    {
+        $project: {
+            // Fields
+        }
+    }
+]);
+```
+
+### Important points
+
+- `aggregate()` accepts an array.
+- Each object represents a stage.
+- Stages execute in order.
+- Aggregation returns an array of documents.
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 5. Aggregation vs. find()
+
+| Feature | find() | aggregate() |
+|---|---|---|
+| Filtering | Yes | Yes |
+| Sorting | Yes | Yes |
+| Pagination | Yes | Yes |
+| Joining | Not directly | Yes |
+| Grouping | No | Yes |
+| Calculations | Limited | Yes |
+| Data transformation | Limited | Yes |
+
+### find() example
+
+```js
+const users = await User.find({
+    age: { $gte: 18 }
+});
+```
+
+### aggregate() example
+
+```js
+const users = await User.aggregate([
+    {
+        $match: {
+            age: { $gte: 18 }
+        }
+    }
+]);
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+# 6. Important Aggregation Stages (12+)
+
+## 6.1 `$match`
+
+Filters documents based on specified conditions.
+
+```js
+{
+    $match: {
+        status: "active"
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.2 `$lookup`
+
+Joins documents from another collection.
+
+```js
+{
+    $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "channel",
+        as: "subscribers"
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.3 `$addFields`
+
+Adds new fields or calculates values.
+
+```js
+{
+    $addFields: {
+        fullName: {
+            $concat: ["$firstName", " ", "$lastName"]
+        }
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.4 `$project`
+
+Selects or excludes fields.
+
+```js
+{
+    $project: {
+        username: 1,
+        email: 1,
+        _id: 0
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.5 `$group`
+
+Groups documents and calculates values.
+
+```js
+{
+    $group: {
+        _id: "$category",
+        totalProducts: { $sum: 1 },
+        averagePrice: { $avg: "$price" }
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.6 `$sort`
+
+Sorts documents.
+
+```js
+{
+    $sort: {
+        createdAt: -1
+    }
+}
+```
+
+- `1` = Ascending.
+- `-1` = Descending.
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.7 `$limit`
+
+Limits the number of documents.
+
+```js
+{
+    $limit: 10
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.8 `$skip`
+
+Skips a specified number of documents.
+
+```js
+{
+    $skip: 10
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.9 `$unwind`
+
+Converts array elements into separate documents.
+
+```js
+{
+    $unwind: "$products"
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.10 `$count`
+
+Counts documents.
+
+```js
+{
+    $count: "totalUsers"
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.11 `$set`
+
+Adds or updates fields.
+
+```js
+{
+    $set: {
+        isActive: true
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.12 `$unset`
+
+Removes fields from documents.
+
+```js
+{
+    $unset: ["password", "refreshToken"]
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+## 6.13 `$facet`
+
+Runs multiple aggregation pipelines using the same input documents.
+
+```js
+{
+    $facet: {
+        totalCount: [
+            { $count: "count" }
+        ],
+        latestProducts: [
+            { $sort: { createdAt: -1 } },
+            { $limit: 5 }
+        ]
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 7. Important Aggregation Expressions
+
+| Expression | Purpose |
+|---|---|
+| `$size` | Get array length |
+| `$in` | Check array membership |
+| `$cond` | If/else condition |
+| `$concat` | Combine strings |
+| `$ifNull` | Provide fallback |
+| `$sum` | Calculate total |
+| `$avg` | Calculate average |
+| `$min` | Find minimum |
+| `$max` | Find maximum |
+| `$multiply` | Multiply values |
+| `$map` | Transform array elements |
+| `$filter` | Filter array elements |
+
+### Example: `$size`
+
+```js
+{
+    $size: "$subscribers"
+}
+```
+
+### Example: `$cond`
+
+```js
+{
+    $cond: {
+        if: { $gte: ["$age", 18] },
+        then: true,
+        else: false
+    }
+}
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 8. Practical Examples
+
+### Example 1: Find active users
+
+```js
+const users = await User.aggregate([
+    {
+        $match: {
+            status: "active"
+        }
+    }
+]);
+```
+
+### Example 2: Get latest products
+
+```js
+const products = await Product.aggregate([
+    {
+        $sort: {
+            createdAt: -1
+        }
+    },
+    {
+        $limit: 10
+    }
+]);
+```
+
+### Example 3: Calculate total products by category
+
+```js
+const result = await Product.aggregate([
+    {
+        $group: {
+            _id: "$category",
+            totalProducts: {
+                $sum: 1
+            }
+        }
+    }
+]);
+```
+
+### Example 4: Join products with categories
+
+```js
+const products = await Product.aggregate([
+    {
+        $lookup: {
+            from: "categories",
+            localField: "category",
+            foreignField: "_id",
+            as: "categoryDetails"
+        }
+    }
+]);
+```
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 9. Detailed Explanation of the YouTube Subscription Pipeline
+
+### Database Structure
+
+**Users collection**
+
+```js
+{
+    _id: ObjectId("user1"),
+    username: "hamza",
+    fullName: "Hamza Khan"
+}
+```
+
+**Subscriptions collection**
+
+```js
+{
+    subscriber: ObjectId("user2"),
+    channel: ObjectId("user1")
+}
+```
+
+### Complete pipeline
+
+```js
+const channel = await User.aggregate([
+    {
+        $match: {
+            username: username?.toLowerCase()
+        }
+    },
+    {
+        $lookup: {
+            from: "subscriptions",
+            localField: "_id",
+            foreignField: "channel",
+            as: "subscribers"
+        }
+    },
+    {
+        $lookup: {
+            from: "subscriptions",
+            localField: "_id",
+            foreignField: "subscriber",
+            as: "subscribedTo"
+        }
+    },
+    {
+        $addFields: {
+            subscribersCount: {
+                $size: "$subscribers"
+            },
+            channelsSubscribedToCount: {
+                $size: "$subscribedTo"
+            },
+            isSubscribed: {
+                $in: [
+                    req.user?._id ?? null,
+                    "$subscribers.subscriber"
+                ]
+            }
+        }
+    },
+    {
+        $project: {
+            fullName: 1,
+            username: 1,
+            subscribersCount: 1,
+            channelsSubscribedToCount: 1,
+            isSubscribed: 1,
+            avatar: 1,
+            coverImage: 1
+        }
+    }
+]);
+
+console.log("Channel:", channel);
+```
+
+### Stage 1: `$match`
+
+Finds the requested channel by username.
+
+### Stage 2: First `$lookup`
+
+Finds people who subscribe to the channel.
+
+### Stage 3: Second `$lookup`
+
+Finds channels that the channel owner subscribes to.
+
+### Stage 4: `$addFields`
+
+Calculates:
+
+- `subscribersCount`
+- `channelsSubscribedToCount`
+- `isSubscribed`
+
+### Stage 5: `$project`
+
+Returns only the required fields.
+
+### Final output
+
+```js
+[
+    {
+        _id: ObjectId("user1"),
+        fullName: "Hamza Khan",
+        username: "hamza",
+        subscribersCount: 2,
+        channelsSubscribedToCount: 1,
+        isSubscribed: true,
+        avatar: "avatar.png",
+        coverImage: "cover.png"
+    }
+]
+```
+
+**Important:** The `isSubscribed` calculation assumes the authenticated user's ID is a BSON ObjectId matching the `subscriber` values. Mongoose does not automatically cast aggregation pipeline values.
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 10. Common Mistakes and Best Practices
+
+### Common mistakes
+
+1. Forgetting `$` before field references.
+2. Using incorrect collection names in `$lookup`.
+3. Confusing `localField` and `foreignField`.
+4. Using `$size` on a non-array value.
+5. Comparing strings with ObjectIds.
+6. Performing unnecessary `$lookup` operations.
+7. Returning sensitive fields.
+8. Forgetting to use indexes.
+9. Using `$skip` without deterministic sorting.
+
+### Best practices
+
+- Use `$match` early.
+- Create indexes on frequently queried fields.
+- Use `$project` to control output.
+- Avoid unnecessary joins.
+- Handle missing and null values.
+- Understand ObjectId types.
+- Use pagination for large result sets.
+- Test aggregation pipelines with realistic data.
+
+[⬆ Back to Table of Contents](#-table-of-contents)
+
+---
+
+# Final Revision
+
+| Operator | Meaning |
+|---|---|
+| `$match` | Filter |
+| `$lookup` | Join |
+| `$addFields` | Add calculated fields |
+| `$project` | Select fields |
+| `$group` | Group and calculate |
+| `$sort` | Sort |
+| `$limit` | Limit |
+| `$skip` | Skip |
+| `$unwind` | Flatten arrays |
+| `$count` | Count |
+| `$set` | Add/update fields |
+| `$unset` | Remove fields |
+| `$facet` | Multiple pipelines |
+
+**Remember:** Aggregation Pipeline = Filter + Join + Calculate + Transform + Group + Format.
+
+Happy Learning! 🚀
